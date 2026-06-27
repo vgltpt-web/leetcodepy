@@ -1,0 +1,46 @@
+from collections import Counter
+
+class Solution(object):
+    def maximumLength(self, nums):
+        """
+        :type nums: List[int]
+        :rtype: int
+        """
+        counts = Counter(nums)
+        max_ans = 1
+        
+        # Special Case: Handle 1s
+        # 1 squared is always 1, so we can chain as many 1s as we have.
+        # But the length of the subset must be odd (peak + pairs on both sides).
+        if 1 in counts:
+            c = counts[1]
+            if c % 2 == 0:
+                max_ans = max(max_ans, c - 1)
+            else:
+                max_ans = max(max_ans, c)
+                
+        # Iterate through unique numbers to build the subset pattern
+        for x in counts:
+            # Skip 1s to avoid infinite loops since 1*1 = 1
+            if x == 1:
+                continue
+                
+            length = 0
+            curr = x
+            
+            # Keep squaring as long as we have at least 2 of the current number
+            while counts[curr] >= 2:
+                length += 2
+                curr = curr * curr
+                
+            # If the next square exists (even just 1), it acts as the peak
+            if counts[curr] >= 1:
+                length += 1
+            else:
+                # If it doesn't exist, we must step back and use one of the 
+                # previously paired elements as our peak
+                length -= 1
+                
+            max_ans = max(max_ans, length)
+            
+        return max_ans
